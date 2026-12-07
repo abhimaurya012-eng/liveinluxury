@@ -1,69 +1,181 @@
+import { Suspense } from "react";
+import Link from "next/link";
 import Image from "next/image";
+import { ArrowRight, MapPin, Sparkles } from "lucide-react";
+import { getVillas } from "@/lib/villas";
+import { getSiteSettings } from "@/lib/site-settings";
+import { CURATED_LOCATIONS } from "@/lib/locations";
+import { AutoCarousel } from "@/components/AutoCarousel";
+import { VillaPinCard } from "@/components/VillaPinCard";
+import { HeroSearchBar } from "@/components/HeroSearchBar";
+import { HomeGallerySection } from "@/components/HomeGallerySection";
+import { HomeVideoSection } from "@/components/HomeVideoSection";
+import { HomeReviewSection } from "@/components/HomeReviewSection";
 
-export default function Home() {
+async function HomeContent() {
+  const [{ villas }, settings] = await Promise.all([
+    getVillas({}),
+    getSiteSettings(),
+  ]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
+      {/* 1. HERO SECTION */}
+      <section className="relative overflow-hidden rounded-[2rem] bg-[#1C1917] text-[#FAF8F5]">
+        <div className="relative min-h-[520px] w-full sm:min-h-[600px]">
+          <Image
+            src={settings.heroImage}
+            alt="liveinluxury — Private Architectural Villa"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover opacity-65"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#1C1917]/90 via-[#1C1917]/35 to-black/25" />
+
+          <div className="relative z-10 flex min-h-[520px] flex-col justify-end p-6 sm:min-h-[600px] sm:p-12 lg:p-16">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-4 py-1.5 text-xs font-medium tracking-wide text-[#FAF8F5] backdrop-blur-md">
+                <Sparkles className="h-3.5 w-3.5 text-[#E7C39A]" />
+                {settings.heroBadge}
+              </span>
+              <h1 className="mt-4 font-serif text-4xl font-semibold leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
+                {settings.heroTitle}{" "}
+                <span className="italic text-[#E7C39A]">
+                  {settings.heroHighlight}
+                </span>
+              </h1>
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
+                {settings.heroSubtitle}
+              </p>
+
+              <div className="max-w-xl">
+                <HeroSearchBar />
+              </div>
+
+              <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-white/80">
+                <span>✓ Instant Razorpay Booking</span>
+                <span>·</span>
+                <span>✓ Verified Private Estates</span>
+                <span>·</span>
+                <Link
+                  href="/saved"
+                  className="underline underline-offset-4 hover:text-[#E7C39A]"
+                >
+                  Open Saved Moodboard →
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. VILLA LOCATIONS TO SELECT (Single Row Auto-Carousel: 1 mobile / 3 desktop) */}
+      <section className="py-14">
+        <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-widest text-[#B45309]">
+              Destinations
+            </span>
+            <h2 className="mt-1 font-serif text-3xl font-semibold tracking-tight text-[#1C1917] sm:text-4xl">
+              Choose Your Escape
+            </h2>
+          </div>
+          <p className="text-xs text-[#78716C] sm:text-sm">
+            Select a location to browse private villas curated for that region.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        <AutoCarousel intervalMs={3000}>
+          {CURATED_LOCATIONS.map((loc) => (
+            <Link
+              key={loc.slug}
+              href={`/locations/${loc.slug}`}
+              className="group relative block aspect-square w-full overflow-hidden rounded-2xl bg-[#EFE9E1] shadow-xs transition-all duration-500 hover:shadow-xl"
+            >
+              <Image
+                src={loc.image}
+                alt={loc.name}
+                fill
+                sizes="(max-width: 768px) 100vw, 33vw"
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+
+              <div className="absolute left-3.5 top-3.5 rounded-full bg-[#FAF8F5]/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#1C1917] backdrop-blur-sm">
+                {loc.villaCountLabel}
+              </div>
+
+              <div className="absolute inset-x-4 bottom-4 text-white">
+                <p className="inline-flex items-center gap-1 text-[11px] font-medium text-[#E7C39A]">
+                  <MapPin className="h-3 w-3" />
+                  {loc.state}
+                </p>
+                <div className="mt-0.5 flex items-center justify-between">
+                  <h3 className="font-serif text-2xl font-semibold">
+                    {loc.name}
+                  </h3>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 backdrop-blur-sm transition-transform group-hover:translate-x-1">
+                    <ArrowRight className="h-4 w-4" />
+                  </span>
+                </div>
+              </div>
+            </Link>
+          ))}
+        </AutoCarousel>
+      </section>
+
+      {/* 3. TRENDING VILLAS SECTION (Single Row Auto-Carousel: 1 mobile / 3 desktop) */}
+      <section className="border-t border-[#E7E0D8] py-14">
+        <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-widest text-[#B45309]">
+              Most Pinned
+            </span>
+            <h2 className="mt-1 font-serif text-3xl font-semibold tracking-tight text-[#1C1917] sm:text-4xl">
+              Trending Villas
+            </h2>
+          </div>
+          <Link
+            href="/villas"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1C1917] hover:text-[#B45309]"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            View All & Filter
+            <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
-      </main>
+
+        <AutoCarousel intervalMs={3000}>
+          {villas.map((villa, idx) => (
+            <VillaPinCard key={villa._id} villa={villa} index={idx} />
+          ))}
+        </AutoCarousel>
+      </section>
+
+      {/* 4. GALLERY SECTION */}
+      <div className="border-t border-[#E7E0D8]">
+        <HomeGallerySection photos={settings.galleryPhotos} />
+      </div>
+
+      {/* 5. VIDEO GALLERY SECTION */}
+      <HomeVideoSection />
+
+      {/* 6. REVIEW SECTION */}
+      <HomeReviewSection reviews={settings.reviews} />
     </div>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-[1280px] px-4 py-8">
+          <div className="h-[520px] animate-pulse rounded-[2rem] bg-[#EFE9E1]" />
+        </div>
+      }
+    >
+      <HomeContent />
+    </Suspense>
   );
 }
